@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interior, Kitchen Trolley & Exterior Color Studio</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f1115; color: #f3f4f6; padding: 12px; }
+    .app { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    h1 { font-size: 1.18rem; margin: 0; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-free { background: #14532d; color: #86efac; font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+
+    .card { background: #181b22; border: 1px solid #2a2f3b; border-radius: 12px; padding: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    label.btn, button {
+      background: #2563eb; color: #fff; border: none; border-radius: 8px;
+      padding: 9px 13px; font-size: 0.88rem; cursor: pointer; font-weight: 600;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    label.btn:active, button:active { transform: scale(0.98); }
+    button.secondary { background: #292f3c; color: #e5e7eb; }
+    button.success { background: #15803d; }
+    button.warn { background: #b45309; }
+    button.lang-btn { background: #3730a3; border: 1px solid #818cf8; }
+    input[type="file"] { display: none; }
+
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .tab-btn {
+      background: #222733; color: #cbd5e1; border: 1px solid #333a4a;
+      padding: 10px 8px; border-radius: 9px; font-size: 0.85rem; text-align: center;
+    }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #60a5fa; }
+
+    .guide-box {
+      background: #13161c; border-left: 3px solid #60a5fa; border-radius: 8px;
+      padding: 10px 12px; font-size: 0.82rem; color: #cbd5e1; line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .active-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: #212632; border: 1px solid #323949; border-radius: 10px; padding: 8px 12px;
+      margin-top: 10px; font-size: 0.84rem;
+    }
+    .active-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .color-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; }
+
+    .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+    .slider-item { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: #d1d5db; }
+    input[type="range"] { flex: 1; accent-color: #3b82f6; }
+
+    .combos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .combo-card {
+      background: #202531; border: 2px solid #2e3545; border-radius: 10px;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .combo-card.active-card { border-color: #60a5fa; background: #242b3a; }
+    .combo-style { font-size: 0.72rem; color: #93c5fd; font-weight: 700; }
+    .combo-name { font-size: 0.9rem; font-weight: 700; color: #f9fafb; }
+    .combo-tip { font-size: 0.76rem; color: #9ca3af; line-height: 1.35; }
+
+    .shades-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+    .shade-btn {
+      border: 2px solid rgba(255,255,255,0.22); border-radius: 7px; padding: 7px 4px;
+      font-size: 0.72rem; font-weight: 700; color: #fff; cursor: pointer;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8); text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .shade-btn.is-selected { border-color: #ffffff; box-shadow: 0 0 0 2px #3b82f6; transform: translateY(-1px); }
+
+    .canvas-box {
+      position: relative; width: 100%; background: #0a0c10; border-radius: 10px;
+      overflow: hidden; min-height: 300px; display: flex; align-items: center; justify-content: center;
+    }
+    canvas { max-width: 100%; height: auto; display: block; touch-action: manipulation; cursor: crosshair; }
+    .empty-msg { color: #9ca3af; font-size: 0.92rem; text-align: center; padding: 20px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Step 1: Header & Language Toggle -->
+    <header>
+      <h1 id="appTitle">Room, Kitchen Trolley & Exterior Shade Studio</h1>
+      <div class="header-right">
+        <span class="badge-free" id="freeBadge">Free Web Tool • Camera + Gallery</span>
+        <button type="button" class="lang-btn" id="langToggleBtn">English / हिन्दी</button>
+      </div>
+    </header>
+
+    <!-- Step 2: Photo Upload, Action Buttons, Active Shade & Sliders -->
+    <div class="card">
+      <div class="row">
+        <label class="btn" for="cameraInput" id="uploadLabel">कैमरा / गैलरी से फ़ोटो लें</label>
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" />
+        <button class="secondary" id="undoBtn" type="button">Undo</button>
+        <button class="warn" id="compareBtn" type="button">Before / After</button>
+        <button class="secondary" id="resetBtn" type="button">Original</button>
+        <button class="success" id="downloadBtn" type="button">Download</button>
+      </div>
+
+      <div class="active-bar">
+        <div class="active-left">
+          <span id="activeShadePrefix">वर्तमान रंग:</span>
+          <span class="color-dot" id="activeDot"></span>
+          <strong id="activeText"></strong>
+        </div>
+        <div class="active-left">
+          <label for="customPicker" id="customPickerLabel" style="font-size:0.8rem; color:#cbd5e1;">अपना रंग चुनें:</label>
+          <input type="color" id="customPicker" value="#F3E5AB" style="width:32px; height:26px; border:none; background:none; cursor:pointer;" />
+        </div>
+      </div>
+
+      <div class="sliders">
+        <div class="slider-item">
+          <span id="strengthLabel">शेड गहराई:</span>
+          <input id="strengthRange" type="range" min="15" max="88" value="50" />
+          <span id="strengthVal">50%</span>
+        </div>
+        <div class="slider-item">
+          <span id="toleranceLabel">रंग फैलाव:</span>
+          <input id="toleranceRange" type="range" min="15" max="80" value="42" />
+          <span id="toleranceVal">42</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Category Tabs & Color Shade Combinations -->
+    <div class="card">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="interior" id="tabInterior">अंदर का कमरा (Interior)</button>
+        <button type="button" class="tab-btn" data-tab="kitchen" id="tabKitchen">किचन ट्रॉली (Kitchen)</button>
+        <button type="button" class="tab-btn" data-tab="exterior" id="tabExterior">घर का बाहर (Exterior)</button>
+      </div>
+
+      <div class="guide-box" id="guideBox"></div>
+      <div class="combos" id="combosGrid"></div>
+    </div>
+
+    <!-- Step 4: Interactive Photo Canvas -->
+    <div class="card">
+      <div class="canvas-box">
+        <canvas id="studioCanvas"></canvas>
+        <div class="empty-msg" id="emptyMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 5: App Logic (Language, Palettes, Flood-Fill Coloring & Export) -->
+  <script>
+    const uiText = {
+      hi: {
+        title: "रूम, किचन ट्रॉली और बाहर के रंग स्टूडियो",
+        badge: "फ्री वेब टूल • कैमरा + गैलरी",
+        langBtn: "Switch to English",
+        upload: "कैमरा / गैलरी से फ़ोटो लें",
+        undo: "Undo (वापस)",
+        compareBefore: "Before / After देखें",
+        compareAfter: "After (डिज़ाइन) देखें",
+        reset: "Original फ़ोटो",
+        download: "फ़ोटो डाउनलोड करें",
+        activePrefix: "वर्तमान रंग:",
+        customLabel: "अपना रंग चुनें:",
+        customName: "कस्टम शेड",
+        strength: "शेड गहराई:",
+        tolerance: "रंग फैलाव:",
+        tabInterior: "अंदर का कमरा (Interior)",
+        tabKitchen: "किचन ट्रॉली (Kitchen)",
+        tabExterior: "घर का बाहर (Exterior)",
+        empty: "ऊपर <b>\"कैमरा / गैलरी से फ़ोटो लें\"</b> पर क्लिक करें, कोई कलर शेड चुनें, और फ़ोटो के जिस हिस्से पर रंग चाहिए वहाँ टैप करें।",
+        guides: {
+          interior: "<b>अंदर के कमरे का सुझाव:</b> फर्नीचर के रंग से मेल खाते हुए <b>Wall (दीवार)</b>, <b>Accent (खास दीवार)</b>, और <b>Trim (बॉर्डर)</b> शेड्स पर क्लिक करें।",
+          kitchen: "<b>किचन ट्रॉली का सुझाव:</b> किचन ट्रॉली के लिए <b>Trolley (ट्रॉली)</b>, <b>Cabinet (कैबिनेट)</b>, और <b>Accent (एक्सेंट)</b> शेड्स चुनें और फ़ोटो पर टैप करें।",
+          exterior: "<b>बाहर के हिस्से का सुझाव:</b> घर के बाहर के लिए <b>Main (मुख्य दीवार)</b>, <b>Highlight (हाइलाइट)</b>, और <b>Border (बॉर्डर)</b> शेड्स चुनें।"
+        }
+      },
+      en: {
+        title: "Interior, Kitchen Trolley & Exterior Color Studio",
+        badge: "Free Web Tool • Camera + Gallery",
+        langBtn: "हिन्दी में बदलें",
+        upload: "Take / Upload Photo",
+        undo: "Undo",
+        compareBefore: "Before / After",
+        compareAfter: "Show After",
+        reset: "Original Photo",
+        download: "Download Image",
+        activePrefix: "Active Shade:",
+        customLabel: "Custom Color:",
+        customName: "Custom Shade",
+        strength: "Shade Strength:",
+        tolerance: "Color Spread:",
+        tabInterior: "Interior Room",
+        tabKitchen: "Kitchen Trolley",
+        tabExterior: "Exterior Elevation",
+        empty: "Click <b>\"Take / Upload Photo\"</b> above, pick a color shade, and tap the area on the photo where you want to preview it.",
+        guides: {
+          interior: "<b>Interior Tip:</b> Click <b>Wall</b>, <b>Accent</b>, or <b>Trim</b> shades matched to room & furniture style, then tap the wall in your photo.",
+          kitchen: "<b>Kitchen Trolley Tip:</b> Pick <b>Trolley</b>, <b>Cabinet</b>, or <b>Accent</b> shades for modular kitchen trolleys and tap the area in your photo.",
+          exterior: "<b>Exterior Tip:</b> Pick <b>Main</b>, <b>Highlight</b>, or <b>Border</b> shades for outer walls and elevation, then tap the photo."
+        }
+      }
+    };
+
+    const palettes = {
+      interior: [
+        {
+          style: { hi: "सागौन वुडन सोफा स्टाइल", en: "Teak Wood & Sofa Match" },
+          name: { hi: "वॉर्म क्रीम और टेराकोटा", en: "Warm Cream & Terracotta" },
+          tip: { hi: "लकड़ी के सोफा/बेड के साथ संतुलित और गर्म लुक।", en: "Balanced, warm look paired with teak or wooden furniture." },
+          shades: [
+            { role: { hi: "Wall", en: "Wall" }, hex: "#F3E5AB" },
+            { role: { hi: "Accent", en: "Accent" }, hex: "#C86D51" },
+            { role: { hi: "Trim", en: "Trim" }, hex: "#FAF6EE" }
+          ]
+        },
+        {
+          style: { hi: "मॉडर्न ग्रे / लेदर सोफा", en: "Modern Grey / Leather Sofa" },
+          name: { hi: "सेज ग्रीन और ऑफ-व्हाइट", en: "Sage Green & Soft Off-White" },
+          tip: { hi: "लिविंग रूम में शांत और आधुनिक एहसास देता है।", en: "Calm, contemporary feel for living rooms and lounges." },
+          shades: [
+            { role: { hi: "Wall", en: "Wall" }, hex: "#9CAF88" },
+            { role: { hi: "Accent", en: "Accent" }, hex: "#3B4D6B" },
+            { role: { hi: "Trim", en: "Trim" }, hex: "#F5F5F0" }
+          ]
+        },
+        {
+          style: { hi: "रॉयल इंडियन / ब्रास डेकोर", en: "Royal Indian / Brass Decor" },
+          name: { hi: "रॉयल आइवरी और मैरीगोल्ड", en: "Royal Ivory & Marigold" },
+          tip: { hi: "डाइनिंग/पूजा या पारंपरिक सजावट के लिए आकर्षक शेड्स।", en: "Rich festive look suited to brass accents and warm lighting." },
+          shades: [
+            { role: { hi: "Wall", en: "Wall" }, hex: "#FBF4E4" },
+            { role: { hi: "Accent", en: "Accent" }, hex: "#D98A1C" },
+            { role: { hi: "Trim", en: "Trim" }, hex: "#8C583A" }
+          ]
+        },
+        {
+          style: { hi: "मिनिमलिस्ट / केन फ़र्नीचर", en: "Minimalist / Cane Furniture" },
+          name: { hi: "पेस्टल पीच और पीकॉक टील", en: "Pastel Peach & Peacock Teal" },
+          tip: { hi: "हल्के कमरे में एक खास हाइलाइट दीवार के लिए बढ़िया।", en: "Soft airy base with a striking focal accent wall." },
+          shades: [
+            { role: { hi: "Wall", en: "Wall" }, hex: "#F6C8A8" },
+            { role: { hi: "Accent", en: "Accent" }, hex: "#2A7B76" },
+            { role: { hi: "Trim", en: "Trim" }, hex: "#FFFFFF" }
+          ]
+        }
+      ],
+      kitchen: [
+        {
+          style: { hi: "मॉड्यूलर ग्लॉसी / ऐक्रेलिक", en: "Modular Glossy / Acrylic" },
+          name: { hi: "शैंपेन बेज और वॉलनट ब्राउन", en: "Champagne Beige & Walnut Brown" },
+          tip: { hi: "किचन ट्रॉली और कैबिनेट के लिए साफ व प्रीमियम लुक।", en: "Clean, timeless kitchen trolley and cabinet pairing." },
+          shades: [
+            { role: { hi: "Trolley", en: "Trolley" }, hex: "#E6D7BE" },
+            { role: { hi: "Cabinet", en: "Cabinet" }, hex: "#6F4E37" },
+            { role: { hi: "Accent", en: "Accent" }, hex: "#F8F5EE" }
+          ]
+        },
+        {
+          style: { hi: "कॉम्पैक्ट किचन ब्राइटनर", en: "Compact Kitchen Brightener" },
+          name: { hi: "मिंट पिस्ता और क्रिस्प व्हाइट", en: "Mint Pistachio & Crisp White" },
+          tip: { hi: "छोटी किचन ट्रॉली को खुला और फ्रेश दिखाने के लिए।", en: "Brightens compact kitchens and keeps trolleys looking fresh." },
+          shades: [
+            { role: { hi: "Trolley", en: "Trolley" }, hex: "#C5D8B9" },
+            { role: { hi: "Cabinet", en: "Cabinet" }, hex: "#FFFFFF" },
+            { role: { hi: "Accent", en: "Accent" }, hex: "#4B6455" }
+          ]
+        },
+        {
+          style: { hi: "बोल्ड मॉडर्न किचन", en: "Bold Modern Kitchen" },
+          name: { hi: "टील स्लेट और वॉर्म ओक", en: "Teal Slate & Warm Oak" },
+          tip: { hi: "ट्रॉली के गहरे शेड के साथ हल्का बैलेंस।", en: "Deep trolley tone balanced with warm wood and light trim." },
+          shades: [
+            { role: { hi: "Trolley", en: "Trolley" }, hex: "#2F5D62" },
+            { role: { hi: "Cabinet", en: "Cabinet" }, hex: "#C68B59" },
+            { role: { hi: "Accent", en: "Accent" }, hex: "#F4EFE6" }
+          ]
+        },
+        {
+          style: { hi: "वॉर्म इंडियन किचन", en: "Warm Indian Kitchen" },
+          name: { hi: "सॉफ्ट टेराकोटा और क्रीम", en: "Soft Terracotta & Cream" },
+          tip: { hi: "गर्म और पारंपरिक किचन ट्रॉली कॉम्बिनेशन।", en: "Warm, inviting kitchen trolley palette with classic contrast." },
+          shades: [
+            { role: { hi: "Trolley", en: "Trolley" }, hex: "#C86D51" },
+            { role: { hi: "Cabinet", en: "Cabinet" }, hex: "#F5EBD6" },
+            { role: { hi: "Accent", en: "Accent" }, hex: "#5C4033" }
+          ]
+        }
+      ],
+      exterior: [
+        {
+          style: { hi: "क्लासिक इंडियन बंगलो", en: "Classic Indian Bungalow" },
+          name: { hi: "सैंडस्टोन क्रीम और टेराकोटा", en: "Sandstone Cream & Terracotta" },
+          tip: { hi: "बाहरी दीवारों और एलिवेशन के लिए टिकाऊ लुक।", en: "Classic exterior wall and highlight pairing for homes." },
+          shades: [
+            { role: { hi: "Main", en: "Main" }, hex: "#EFE4CE" },
+            { role: { hi: "Highlight", en: "Highlight" }, hex: "#B85D43" },
+            { role: { hi: "Border", en: "Border" }, hex: "#FFFDF9" }
+          ]
+        },
+        {
+          style: { hi: "मॉडर्न बॉक्स एलिवेशन", en: "Modern Box Elevation" },
+          name: { hi: "ऐश ग्रे और चारकोल स्लेट", en: "Ash Grey & Charcoal Slate" },
+          tip: { hi: "आधुनिक बाहरी डिज़ाइन के लिए क्लीन कॉम्बिनेशन।", en: "Sharp modern exterior facade look with crisp borders." },
+          shades: [
+            { role: { hi: "Main", en: "Main" }, hex: "#CBD5E1" },
+            { role: { hi: "Highlight", en: "Highlight" }, hex: "#374151" },
+            { role: { hi: "Border", en: "Border" }, hex: "#F8FAFC" }
+          ]
+        },
+        {
+          style: { hi: "विला और गार्डन लुक", en: "Villa & Garden Look" },
+          name: { hi: "वॉर्म आइवरी और ऑलिव टोपे", en: "Warm Ivory & Olive Taupe" },
+          tip: { hi: "पौधों और बाहरी रोशनी के साथ प्राकृतिक तालमेल।", en: "Natural outdoor palette that blends well with greenery." },
+          shades: [
+            { role: { hi: "Main", en: "Main" }, hex: "#F7F1E3" },
+            { role: { hi: "Highlight", en: "Highlight" }, hex: "#7A745E" },
+            { role: { hi: "Border", en: "Border" }, hex: "#C68B59" }
+          ]
+        },
+        {
+          style: { hi: "ब्राइट फ्रंट एलिवेशन", en: "Bright Front Elevation" },
+          name: { hi: "सनलाइट येलो और कॉफी ब्राउन", en: "Sunlight Yellow & Coffee Brown" },
+          tip: { hi: "दिन की रोशनी में स्पष्ट और चमकदार बाहरी शेड्स।", en: "Bright daytime exterior front with dark architectural trim." },
+          shades: [
+            { role: { hi: "Main", en: "Main" }, hex: "#F6E29F" },
+            { role: { hi: "Highlight", en: "Highlight" }, hex: "#5C3D2E" },
+            { role: { hi: "Border", en: "Border" }, hex: "#FFFBEB" }
+          ]
+        }
+      ]
+    };
+
+    let lang = "hi";
+    let currentTab = "interior";
+    let selectedHex = palettes.interior[0].shades[0].hex;
+    let selectedMeta = {
+      comboIndex: 0,
+      shadeIndex: 0,
+      isCustom: false
+    };
+
+    const canvas = document.getElementById("studioCanvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const cameraInput = document.getElementById("cameraInput");
+    const guideBox = document.getElementById("guideBox");
+    const combosGrid = document.getElementById("combosGrid");
+    const activeDot = document.getElementById("activeDot");
+    const activeText = document.getElementById("activeText");
+    const customPicker = document.getElementById("customPicker");
+    const strengthRange = document.getElementById("strengthRange");
+    const strengthVal = document.getElementById("strengthVal");
+    const toleranceRange = document.getElementById("toleranceRange");
+    const toleranceVal = document.getElementById("toleranceVal");
+    const emptyMsg = document.getElementById("emptyMsg");
+    const compareBtn = document.getElementById("compareBtn");
+
+    let originalImageData = null;
+    let historyStack = [];
+    let hasImage = false;
+    let showingBefore = false;
+
+    function getActiveShadeLabel() {
+      const t = uiText[lang];
+      if (selectedMeta.isCustom) {
+        return `${t.customName} (${selectedHex})`;
+      }
+      const combo = palettes[currentTab][selectedMeta.comboIndex];
+      const shade = combo.shades[selectedMeta.shadeIndex];
+      return `${combo.name[lang]} • ${shade.role[lang]} (${selectedHex})`;
+    }
+
+    function applyLanguageUI() {
+      const t = uiText[lang];
+      document.documentElement.lang = lang;
+      document.getElementById("appTitle").textContent = t.title;
+      document.getElementById("freeBadge").textContent = t.badge;
+      document.getElementById("langToggleBtn").textContent = t.langBtn;
+      document.getElementById("uploadLabel").textContent = t.upload;
+      document.getElementById("undoBtn").textContent = t.undo;
+      compareBtn.textContent = showingBefore ? t.compareAfter : t.compareBefore;
+      document.getElementById("resetBtn").textContent = t.reset;
+      document.getElementById("downloadBtn").textContent = t.download;
+      document.getElementById("activeShadePrefix").textContent = t.activePrefix;
+      document.getElementById("customPickerLabel").textContent = t.customLabel;
+      document.getElementById("strengthLabel").textContent = t.strength;
+      document.getElementById("toleranceLabel").textContent = t.tolerance;
+      document.getElementById("tabInterior").textContent = t.tabInterior;
+      document.getElementById("tabKitchen").textContent = t.tabKitchen;
+      document.getElementById("tabExterior").textContent = t.tabExterior;
+      emptyMsg.innerHTML = t.empty;
+      guideBox.innerHTML = t.guides[currentTab];
+
+      activeDot.style.background = selectedHex;
+      activeText.textContent = getActiveShadeLabel();
+      customPicker.value = selectedHex;
+    }
+
+    function renderCombos() {
+      applyLanguageUI();
+      combosGrid.innerHTML = "";
+      const list = palettes[currentTab];
+
+      list.forEach((combo, cIdx) => {
+        const isCardActive = !selectedMeta.isCustom && selectedMeta.comboIndex === cIdx;
+        const card = document.createElement("div");
+        card.className = "combo-card" + (isCardActive ? " active-card" : "");
+
+        const shadesHtml = combo.shades.map((s, sIdx) => {
+          const isSel = !selectedMeta.isCustom && selectedMeta.comboIndex === cIdx && selectedMeta.shadeIndex === sIdx;
+          return `
+            <button
+              type="button"
+              class="shade-btn ${isSel ? "is-selected" : ""}"
+              style="background:${s.hex};"
+              data-cidx="${cIdx}"
+              data-sidx="${sIdx}"
+            >
+              <span>${s.role[lang]}</span>
+              <span style="font-size:0.65rem; opacity:0.92;">${s.hex}</span>
+            </button>
+          `;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="combo-style">${combo.style[lang]}</div>
+          <div class="combo-name">${combo.name[lang]}</div>
+          <div class="combo-tip">${combo.tip[lang]}</div>
+          <div class="shades-grid">${shadesHtml}</div>
+        `;
+
+        card.querySelectorAll(".shade-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const ci = Number(btn.dataset.cidx);
+            const si = Number(btn.dataset.sidx);
+            selectedHex = palettes[currentTab][ci].shades[si].hex;
+            selectedMeta = { comboIndex: ci, shadeIndex: si, isCustom: false };
+            showingBefore = false;
+            renderCombos();
+          });
+        });
+
+        combosGrid.appendChild(card);
+      });
+    }
+
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      lang = lang === "hi" ? "en" : "hi";
+      renderCombos();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        selectedHex = palettes[currentTab][0].shades[0].hex;
+        selectedMeta = { comboIndex: 0, shadeIndex: 0, isCustom: false };
+        showingBefore = false;
+        renderCombos();
+      });
+    });
+
+    customPicker.addEventListener("input", (e) => {
+      selectedHex = e.target.value;
+      selectedMeta = { ...selectedMeta, isCustom: true };
+      renderCombos();
+    });
+
+    strengthRange.addEventListener("input", () => {
+      strengthVal.textContent = strengthRange.value + "%";
+    });
+
+    toleranceRange.addEventListener("input", () => {
+      toleranceVal.textContent = toleranceRange.value;
+    });
+
+    cameraInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          originalImageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          historyStack = [ctx.getImageData(0, 0, canvas.width, canvas.height)];
+          hasImage = true;
+          showingBefore = false;
+          emptyMsg.style.display = "none";
+          applyLanguageUI();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      return {
+        r: parseInt(clean.substring(0, 2), 16),
+        g: parseInt(clean.substring(2, 4), 16),
+        b: parseInt(clean.substring(4, 6), 16)
+      };
+    }
+
+    canvas.addEventListener("click", (e) => {
+      if (!hasImage || showingBefore) return;
+      const rect = canvas.getBoundingClientRect();
+      const startX = Math.floor(((e.clientX - rect.left) / rect.width) * canvas.width);
+      const startY = Math.floor(((e.clientY - rect.top) / rect.height) * canvas.height);
+
+      const currentData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      historyStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (historyStack.length > 15) historyStack.shift();
+
+      const data = currentData.data;
+      const w = canvas.width;
+      const h = canvas.height;
+      const startIdx = (startY * w + startX) * 4;
+      const target = { r: data[startIdx], g: data[startIdx + 1], b: data[startIdx + 2] };
+      const shade = hexToRgb(selectedHex);
+      const alpha = Number(strengthRange.value) / 100;
+      const tolerance = Number(toleranceRange.value);
+      const visited = new Uint8Array(w * h);
+      const stack = [startX, startY];
+
+      function matchesTarget(idx) {
+        const dr = Math.abs(data[idx] - target.r);
+        const dg = Math.abs(data[idx + 1] - target.g);
+        const db = Math.abs(data[idx + 2] - target.b);
+        return (dr + dg + db) / 3 <= tolerance;
+      }
+
+      while (stack.length > 0) {
+        const y = stack.pop();
+        const x = stack.pop();
+        if (x < 0 || x >= w || y < 0 || y >= h) continue;
+        const pIdx = y * w + x;
+        if (visited[pIdx]) continue;
+        visited[pIdx] = 1;
+
+        const idx = pIdx * 4;
+        if (!matchesTarget(idx)) continue;
+
+        data[idx] = Math.round(data[idx] * (1 - alpha) + shade.r * alpha);
+        data[idx + 1] = Math.round(data[idx + 1] * (1 - alpha) + shade.g * alpha);
+        data[idx + 2] = Math.round(data[idx + 2] * (1 - alpha) + shade.b * alpha);
+
+        stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
+      }
+
+      ctx.putImageData(currentData, 0, 0);
+    });
+
+    compareBtn.addEventListener("click", () => {
+      if (!hasImage || !originalImageData || historyStack.length === 0) return;
+      if (!showingBefore) {
+        ctx.putImageData(originalImageData, 0, 0);
+        showingBefore = true;
+      } else {
+        ctx.putImageData(historyStack[historyStack.length - 1], 0, 0);
+        showingBefore = false;
+      }
+      applyLanguageUI();
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        ctx.putImageData(historyStack[historyStack.length - 1], 0, 0);
+        showingBefore = false;
+        applyLanguageUI();
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!originalImageData) return;
+      ctx.putImageData(originalImageData, 0, 0);
+      historyStack = [ctx.getImageData(0, 0, canvas.width, canvas.height)];
+      showingBefore = false;
+      applyLanguageUI();
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      if (!hasImage) return;
+      const link = document.createElement("a");
+      link.download = `${currentTab}-shade-preview.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    renderCombos();
+  </script>
+</body>
+  </html>
